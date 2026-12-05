@@ -19,7 +19,8 @@ From left to right:
 | Battery `⏸` | Charger connected, but macOS **deliberately doesn't charge** — charge limit, Optimized Charging or full. |
 | Battery `↓6 ⏸` | Charger connected, but macOS **drains on purpose** down to the limit (e.g. Optimized Charging from 100 to 80 %). Not a charger problem. |
 | Battery `⚠︎` | Something is off with the battery — the reason is in the menu under "Battery". |
-| Σ | Power draw of the whole system. |
+| Σ | Power draw of the whole system — includes CPU, GPU and USB devices. |
+| Connector | USB devices powered by the Mac, e.g. a charging iPhone. Appears from 3 W and disappears below 2 W — so a mouse, keyboard or idle dock stays invisible. |
 | CPU chip | CPU alone (package power minus GPU). |
 | Cube | GPU, 10-second average (the counter jumps a lot otherwise). |
 
@@ -39,6 +40,7 @@ Click to open the menu. **Power and diagnosis at the top are display only**; the
 | System total | What the whole Mac draws right now. |
 | CPU | CPU without GPU; in brackets the combined CPU and GPU value. |
 | GPU | 10-second average. "measuring …" during the first seconds after start. |
+| USB-C 2 · iPhone | One line per USB-C port the Mac is supplying power to: power, voltage, current and — if macOS reports it — the current allocated to the device. The name comes from the device itself; a dock usually only reports itself as "USB hub". This power is already part of "System total" (shown there as "incl. USB devices"). |
 | Battery per gauge | What the battery itself reports — for comparison. It often lags 30 seconds or more, so Stromstatus computes the battery balance as *cable minus system*. |
 
 ### Charger
@@ -118,6 +120,11 @@ Usually not. If the battery shows ⏸, macOS has decided not to charge right now
 The reason is in the menu under "Battery". Only if it says "charging" and little arrives anyway is it worth looking at
 contract, offered levels and voltage.
 
+**I'm charging my iPhone from the Mac — where do I see that?**
+The bar shows the connector with the watts (from 3 W), the menu shows one line per USB-C port under "Power". Right
+after plugging in, the value swings for a few seconds until iPhone and Mac have agreed, so it is smoothed more
+strongly. Stromstatus does not know the iPhone's battery level.
+
 **What does `34/36` mean?**
 34 W arrive, the charger is rated at 36 W — it is running at its limit. If the rated power is higher than the contract
 (e.g. a 140 W charger but a 36 W contract), the cable is usually the limit.
@@ -140,6 +147,8 @@ Everything is read without root privileges:
 | Source | Used for |
 |---|---|
 | SMC keys `PDTR`, `PSTR`, `PHPC` (`PHPS` on M4) | Cable, system total, CPU + GPU |
+| SMC keys `D<n>JV`, `D<n>JI` | Voltage and current supplied by USB-C port n |
+| IORegistry plane `IOPort` (`Port-USB-C@n` → USB device) | Name and allocated current of the device on port n |
 | IOReport "Energy Model" → `GPU Energy` | GPU power |
 | IORegistry `AppleSmartBattery`, `AppleSmartBatteryPack`, `AppleChargerData` | Battery, charger contract and telemetry, charge-reason codes |
 | `/Library/Preferences/com.apple.powerd.charging.plist` | Active charge limit / Optimized Charging |

@@ -19,7 +19,8 @@ und dunkler Menüleiste an. Von links nach rechts:
 | Akku `⏸` | Netzteil steckt, aber macOS lädt **bewusst nicht** – Ladegrenze, Optimiertes Laden oder voll. |
 | Akku `↓6 ⏸` | Netzteil steckt, aber macOS **entlädt gewollt** bis zur Grenze (z. B. Optimiertes Laden von 100 auf 80 %). Kein Netzteilproblem. |
 | Akku `⚠︎` | Mit dem Akku stimmt etwas nicht – der Grund steht im Menü unter „Akku“. |
-| Σ | Leistungsaufnahme des ganzen Systems. |
+| Σ | Leistungsaufnahme des ganzen Systems – enthält CPU, GPU und USB-Geräte. |
+| Stecker | USB-Geräte, die der Mac mit Strom versorgt, z. B. ein iPhone, das lädt. Erscheint ab 3 W und verschwindet unter 2 W – Maus, Tastatur oder ein Dock ohne Last bleiben so unsichtbar. |
 | CPU-Chip | CPU allein (Paketleistung minus GPU). |
 | Würfel | GPU, Mittel über 10 Sekunden (der Zähler springt sonst stark). |
 
@@ -39,6 +40,7 @@ Ein Klick öffnet das Menü. **Leistung und Diagnose oben sind reine Anzeige**, 
 | System gesamt | Was der ganze Mac gerade verbraucht. |
 | CPU | CPU ohne GPU; in Klammern der gemeinsame Wert von CPU und GPU. |
 | GPU | Mittel über 10 Sekunden. „wird gemessen …“ in den ersten Sekunden nach dem Start. |
+| USB-C 2 · iPhone | Eine Zeile je USB-C-Anschluss, an dem der Mac Strom abgibt: Leistung, Spannung, Strom und – falls macOS es meldet – der dem Gerät zugeteilte Strom. Der Name kommt vom Gerät selbst; ein Dock meldet sich meist nur als „USB-Hub“. Diese Leistung steckt bereits in „System gesamt“ (dort „davon USB-Geräte“). |
 | Akku laut Akkuchip | Was der Akku selbst meldet – zum Vergleich. Dieser Wert hinkt oft 30 Sekunden und mehr hinterher; deshalb rechnet Stromstatus die Akkubilanz als *Kabel minus System*. |
 
 ### Netzteil
@@ -119,6 +121,11 @@ Meist nicht. Steht am Akku ⏸, hat macOS beschlossen, gerade nicht zu laden (La
 Grund steht im Menü unter „Akku“. Erst wenn dort „lädt“ steht und trotzdem wenig ankommt, lohnt der Blick auf Vertrag,
 Angebot und Spannung.
 
+**Ich lade mein iPhone am Mac – wo sehe ich das?**
+In der Leiste erscheint der Stecker mit den Watt (ab 3 W), im Menü unter „Leistung“ eine Zeile je USB-C-Anschluss.
+Nach dem Anstecken pendelt der Wert einige Sekunden, bis sich iPhone und Mac geeinigt haben; deshalb ist er stärker
+geglättet. Den Akkustand des iPhones kennt Stromstatus nicht.
+
 **Was heißt `34/36`?**
 34 W kommen an, das Netzteil ist mit 36 W angegeben – es läuft am Anschlag. Liegt die Nennleistung höher als der
 Vertrag (z. B. 140-W-Netzteil, aber 36-W-Vertrag), begrenzt meist das Kabel.
@@ -141,6 +148,8 @@ Alles wird ohne Root-Rechte gelesen:
 | Quelle | Wofür |
 |---|---|
 | SMC-Schlüssel `PDTR`, `PSTR`, `PHPC` (auf dem M4 `PHPS`) | Kabel, System gesamt, CPU + GPU |
+| SMC-Schlüssel `D<n>JV`, `D<n>JI` | Spannung und Strom, die USB-C-Anschluss n abgibt |
+| IORegistry-Ebene `IOPort` (`Port-USB-C@n` → USB-Gerät) | Name und zugeteilter Strom des Geräts an Anschluss n |
 | IOReport „Energy Model“ → `GPU Energy` | GPU-Leistung |
 | IORegistry `AppleSmartBattery`, `AppleSmartBatteryPack`, `AppleChargerData` | Akku, Netzteil-Vertrag und Messwerte, Ladegrund-Codes |
 | `/Library/Preferences/com.apple.powerd.charging.plist` | Aktive Ladegrenze / Optimiertes Laden |
