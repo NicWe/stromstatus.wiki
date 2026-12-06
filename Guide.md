@@ -40,7 +40,7 @@ Click to open the menu. **Power and diagnosis at the top are display only**; the
 | System total | What the whole Mac draws right now. |
 | CPU | CPU without GPU; in brackets the combined CPU and GPU value. |
 | GPU | 10-second average. "measuring …" during the first seconds after start. |
-| USB-C 2 · iPhone | One line per USB-C port the Mac is supplying power to: power, voltage, current and — if macOS reports it — the current allocated to the device. The name comes from the device itself; a dock usually only reports itself as "USB hub". This power is already part of "System total" (shown there as "incl. USB devices"). |
+| USB-C 2 · iPhone | One line per USB-C port the Mac is supplying power to: power, voltage and current are *measured*; "allocated" (if macOS reports it) is the upper limit macOS has granted the device — not a measurement. Example: `USB-C 2 · iPhone:  10.9 W · 5.20 V · 2.10 A (allocated 2.40 A)`. The name comes from the device itself; a dock usually only reports itself as "USB hub". This power is already part of "System total" (shown there as "incl. USB devices"). |
 | Battery per gauge | What the battery itself reports — for comparison. It often lags 30 seconds or more, so Stromstatus computes the battery balance as *cable minus system*. |
 
 ### Charger
@@ -138,7 +138,8 @@ delivers less than the Mac needs right now. In the second case there is no ⏸.
 estimate the rest.
 
 **Why do some values show "–"?**
-Mac models differ; what doesn't exist, Stromstatus honestly shows as "–".
+Mac models differ; what doesn't exist, Stromstatus honestly shows as "–". Exception for USB-C ports: if a port has no
+measurements or supplies almost nothing (below 0.05 W), its line is left out entirely.
 
 ## How it works
 
@@ -154,6 +155,11 @@ Everything is read without root privileges:
 | `/Library/Preferences/com.apple.powerd.charging.plist` | Active charge limit / Optimized Charging |
 | `pmset -g custom`, `IOPMCopySystemPowerSettings`, assertions | Energy mode, sleep settings, sleep blockers |
 | `sysctl`, `ProcessInfo`, `/Library/Logs/DiagnosticReports` | Thermal state, load, memory, uptime, panic reports |
+
+**USB-C: input and output.** What comes *in* through the cable (charger, power bank) is shown in the "Charger" line —
+whether on MagSafe or a USB-C port. The USB lines only show what the Mac *supplies*. A port the Mac is charging through
+never appears there: it then reports a power source, and its output values stay at 0 (verified on a MacBook Pro M5 Pro).
+On other models the mapping between measurement and port is not confirmed yet — please report observations as an issue.
 
 The battery's own current sensor is far too slow for a live display. So the battery balance is *cable minus system*;
 it includes conversion losses, hence anything below 3 W counts as idle.

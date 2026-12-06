@@ -40,7 +40,7 @@ Ein Klick öffnet das Menü. **Leistung und Diagnose oben sind reine Anzeige**, 
 | System gesamt | Was der ganze Mac gerade verbraucht. |
 | CPU | CPU ohne GPU; in Klammern der gemeinsame Wert von CPU und GPU. |
 | GPU | Mittel über 10 Sekunden. „wird gemessen …“ in den ersten Sekunden nach dem Start. |
-| USB-C 2 · iPhone | Eine Zeile je USB-C-Anschluss, an dem der Mac Strom abgibt: Leistung, Spannung, Strom und – falls macOS es meldet – der dem Gerät zugeteilte Strom. Der Name kommt vom Gerät selbst; ein Dock meldet sich meist nur als „USB-Hub“. Diese Leistung steckt bereits in „System gesamt“ (dort „davon USB-Geräte“). |
+| USB-C 2 · iPhone | Eine Zeile je USB-C-Anschluss, an dem der Mac Strom abgibt: Leistung, Spannung und Strom sind *gemessen*; „zugeteilt“ (falls macOS es meldet) ist dagegen die Obergrenze, die macOS dem Gerät zugesagt hat – kein Messwert. Beispiel: `USB-C 2 · iPhone:  10,9 W · 5,20 V · 2,10 A (zugeteilt 2,40 A)`. Der Name kommt vom Gerät selbst; ein Dock meldet sich meist nur als „USB-Hub“. Diese Leistung steckt bereits in „System gesamt“ (dort „davon USB-Geräte“). |
 | Akku laut Akkuchip | Was der Akku selbst meldet – zum Vergleich. Dieser Wert hinkt oft 30 Sekunden und mehr hinterher; deshalb rechnet Stromstatus die Akkubilanz als *Kabel minus System*. |
 
 ### Netzteil
@@ -139,7 +139,8 @@ liefert, als der Mac gerade braucht. Im zweiten Fall fehlt das ⏸.
 lässt sich der Rest abschätzen.
 
 **Warum steht bei manchen Werten „–“?**
-Mac-Modelle unterscheiden sich; was es nicht gibt, zeigt Stromstatus ehrlich als „–“.
+Mac-Modelle unterscheiden sich; was es nicht gibt, zeigt Stromstatus ehrlich als „–“. Ausnahme USB-C-Anschlüsse: Hat
+ein Port keine Messwerte oder gibt er fast nichts ab (unter 0,05 W), fehlt seine Zeile ganz.
 
 ## Wie es funktioniert
 
@@ -155,6 +156,12 @@ Alles wird ohne Root-Rechte gelesen:
 | `/Library/Preferences/com.apple.powerd.charging.plist` | Aktive Ladegrenze / Optimiertes Laden |
 | `pmset -g custom`, `IOPMCopySystemPowerSettings`, Zusicherungen | Energiemodus, Schlafeinstellungen, Wachhalter |
 | `sysctl`, `ProcessInfo`, `/Library/Logs/DiagnosticReports` | Thermik, Last, Speicher, Laufzeit, Panik-Berichte |
+
+**USB-C: Eingang und Ausgang.** Was über das Kabel *hereinkommt* (Netzteil, Powerbank), zeigt die Zeile „Netzteil“ –
+egal ob an MagSafe oder an einem USB-C-Anschluss. Die USB-Zeilen zeigen nur, was der Mac *abgibt*. Ein Anschluss, über
+den der Mac selbst geladen wird, erscheint dort nie: Er meldet dann eine Stromquelle, und seine Ausgangswerte bleiben
+bei 0 (geprüft auf dem MacBook Pro M5 Pro). Auf anderen Modellen ist die Zuordnung Messwert ↔ Anschluss noch nicht
+bestätigt – Beobachtungen bitte als Issue.
 
 Der Strommesser des Akkus reagiert für eine Live-Anzeige viel zu träge. Deshalb ist die Akkubilanz *Kabel minus
 System*; sie enthält Wandlungsverluste, daher gilt alles unter 3 W als Ruhe.
