@@ -18,5 +18,6 @@
 Code, Installation, Mitmachen · code, installation, contributing:
 [github.com/NicWe/stromstatus](https://github.com/NicWe/stromstatus)
 
-Dieses Wiki können nur Projektmitglieder bearbeiten. Korrekturen bitte als Issue oder Pull-Request im Repo.
-· Only project members can edit this wiki. Please suggest corrections as an issue or pull request in the repository.
+Die Quellen dieses Wikis liegen im Repo im Ordner [`wiki/`](https://github.com/NicWe/stromstatus/tree/main/wiki).
+Korrekturen bitte als Issue oder Pull-Request dort. · The sources of this wiki live in the repository's `wiki/`
+folder – please suggest corrections as an issue or pull request there.
